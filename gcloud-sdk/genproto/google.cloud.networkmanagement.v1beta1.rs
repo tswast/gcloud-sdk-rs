@@ -11,6 +11,7 @@
 ///   |---------------------Trace----------------------|
 ///   Step1(State) Step2(State) ---  StepN(State(final))
 /// ```
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Trace {
     /// Derived from the source and destination endpoints definition specified by
@@ -35,6 +36,7 @@ pub struct Trace {
 }
 /// A simulated forwarding path is composed of multiple steps.
 /// Each step has a well-defined state and an associated configuration.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Step {
     /// A description of the step. Usually this is a summary of the state.
@@ -56,7 +58,7 @@ pub struct Step {
     /// final state the configuration is cleared.
     #[prost(
         oneof = "step::StepInfo",
-        tags = "5, 6, 7, 8, 24, 9, 36, 10, 11, 35, 21, 33, 34, 12, 13, 14, 15, 16, 17, 18, 37, 38, 39, 40, 19, 30, 31, 20, 22, 23, 45, 25, 26, 27, 28, 29, 42"
+        tags = "5, 6, 7, 8, 24, 9, 36, 10, 11, 35, 21, 33, 34, 12, 13, 14, 15, 16, 17, 18, 37, 38, 39, 40, 19, 30, 31, 20, 22, 23, 45, 25, 26, 27, 28, 29, 42, 43, 44"
     )]
     pub step_info: ::core::option::Option<step::StepInfo>,
 }
@@ -64,6 +66,7 @@ pub struct Step {
 pub mod step {
     /// Type of states that are defined in the network state machine.
     /// Each step in the packet trace is in a specific state.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -131,6 +134,10 @@ pub mod step {
         /// group backend. Used only for return traces.
         /// The serverless_neg information is populated.
         StartFromServerlessNeg = 31,
+        /// Initial state: packet originating from a DMS Private Connection.
+        StartFromDmsPrivateConnection = 48,
+        /// Initial state: packet originating from a Datastream Private Connection.
+        StartFromDatastreamPrivateConnection = 49,
         /// Config checking state: verify ingress firewall rule.
         ApplyIngressFirewallRule = 4,
         /// Config checking state: verify egress firewall rule.
@@ -234,6 +241,12 @@ pub mod step {
                 Self::StartFromStorageBucket => "START_FROM_STORAGE_BUCKET",
                 Self::StartFromPscPublishedService => "START_FROM_PSC_PUBLISHED_SERVICE",
                 Self::StartFromServerlessNeg => "START_FROM_SERVERLESS_NEG",
+                Self::StartFromDmsPrivateConnection => {
+                    "START_FROM_DMS_PRIVATE_CONNECTION"
+                }
+                Self::StartFromDatastreamPrivateConnection => {
+                    "START_FROM_DATASTREAM_PRIVATE_CONNECTION"
+                }
                 Self::ApplyIngressFirewallRule => "APPLY_INGRESS_FIREWALL_RULE",
                 Self::ApplyEgressFirewallRule => "APPLY_EGRESS_FIREWALL_RULE",
                 Self::ApplyRoute => "APPLY_ROUTE",
@@ -292,6 +305,12 @@ pub mod step {
                     Some(Self::StartFromPscPublishedService)
                 }
                 "START_FROM_SERVERLESS_NEG" => Some(Self::StartFromServerlessNeg),
+                "START_FROM_DMS_PRIVATE_CONNECTION" => {
+                    Some(Self::StartFromDmsPrivateConnection)
+                }
+                "START_FROM_DATASTREAM_PRIVATE_CONNECTION" => {
+                    Some(Self::StartFromDatastreamPrivateConnection)
+                }
                 "APPLY_INGRESS_FIREWALL_RULE" => Some(Self::ApplyIngressFirewallRule),
                 "APPLY_EGRESS_FIREWALL_RULE" => Some(Self::ApplyEgressFirewallRule),
                 "APPLY_ROUTE" => Some(Self::ApplyRoute),
@@ -347,6 +366,7 @@ pub mod step {
     /// has no permission to view the configuration in this step, for non-final
     /// states a special state is populated (VIEWER_PERMISSION_MISSING), and for
     /// final state the configuration is cleared.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum StepInfo {
         /// Display information of a Compute Engine instance.
@@ -468,21 +488,30 @@ pub mod step {
         /// Display information of a layer 7 packet inspection by the firewall.
         #[prost(message, tag = "42")]
         NgfwPacketInspection(super::NgfwPacketInspectionInfo),
+        /// Display information of a DMS Private Connection.
+        #[prost(message, tag = "43")]
+        DmsPrivateConnection(super::PrivateConnectionInfo),
+        /// Display information of a Datastream Private Connection.
+        #[prost(message, tag = "44")]
+        DatastreamPrivateConnection(super::PrivateConnectionInfo),
     }
 }
 /// For display only. Metadata associated with a Compute Engine instance.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InstanceInfo {
     /// Name of a Compute Engine instance.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Compute Engine instance.
+    /// URI of a Compute Engine instance in format
+    /// "projects/{project}/zones/{zone}/instances/{instance}"
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Name of the network interface of a Compute Engine instance.
     #[prost(string, tag = "3")]
     pub interface: ::prost::alloc::string::String,
-    /// URI of a Compute Engine network.
+    /// URI of a Compute Engine network in format
+    /// "projects/{project}/global/networks/{network}"
     #[prost(string, tag = "4")]
     pub network_uri: ::prost::alloc::string::String,
     /// Internal IP address of the network interface.
@@ -498,7 +527,9 @@ pub struct InstanceInfo {
     #[deprecated]
     #[prost(string, tag = "8")]
     pub service_account: ::prost::alloc::string::String,
-    /// URI of the PSC network attachment the NIC is attached to (if relevant).
+    /// URI of the PSC network attachment the NIC is attached to (if relevant) in
+    /// format
+    /// "projects/{project}/regions/{region}/networkAttachments/{network_attachment}"
     #[prost(string, tag = "9")]
     pub psc_network_attachment_uri: ::prost::alloc::string::String,
     /// Indicates whether the Compute Engine instance is running.
@@ -514,6 +545,7 @@ pub struct InstanceInfo {
 pub mod instance_info {
     /// The status of the instance. We treat all states other than "RUNNING" as
     /// not running.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -558,15 +590,18 @@ pub mod instance_info {
     }
 }
 /// For display only. Metadata associated with a Compute Engine network.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct NetworkInfo {
     /// Name of a Compute Engine network.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Compute Engine network.
+    /// URI of a Compute Engine network in format
+    /// "projects/{project}/global/networks/{network}"
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
-    /// URI of the subnet matching the source IP address of the test.
+    /// URI of the subnet matching the source IP address of the test in format
+    /// "projects/{project}/regions/{region}/subnetworks/{subnetwork}"
     #[prost(string, tag = "5")]
     pub matched_subnet_uri: ::prost::alloc::string::String,
     /// The IP range of the subnet matching the source IP address of the test.
@@ -578,14 +613,16 @@ pub struct NetworkInfo {
 }
 /// For display only. Metadata associated with a VPC firewall rule, an implied
 /// VPC firewall rule, or a firewall policy rule.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FirewallInfo {
     /// The display name of the firewall rule. This field might be empty for
     /// firewall policy rules.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// The URI of the firewall rule. This field is not applicable to implied
-    /// VPC firewall rules.
+    /// The URI of the firewall rule in format
+    /// "projects/{project}/global/firewalls/{firewall}". This field is not
+    /// applicable to implied VPC firewall rules.
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Possible values: INGRESS, EGRESS
@@ -597,7 +634,8 @@ pub struct FirewallInfo {
     /// The priority of the firewall rule.
     #[prost(int32, tag = "5")]
     pub priority: i32,
-    /// The URI of the VPC network that the firewall rule is associated with.
+    /// The URI of the VPC network that the firewall rule is associated with in
+    /// format "projects/{project}/global/networks/{network}".
     /// This field is not applicable to hierarchical firewall policy rules.
     #[prost(string, tag = "6")]
     pub network_uri: ::prost::alloc::string::String,
@@ -618,6 +656,13 @@ pub struct FirewallInfo {
     /// The URI of the firewall policy that this rule is associated with.
     /// This field is not applicable to VPC firewall rules and implied VPC firewall
     /// rules.
+    /// Format:
+    ///
+    /// * `locations/global/firewallPolicies/{policy_id}` (hierarchical policy)
+    /// * `projects/{project_id}/global/firewallPolicies/{policy_id}` (global
+    ///   network firewall policy)
+    /// * `projects/{project_id}/regions/{region}/firewallPolicies/{policy_id}`
+    ///   (regional network firewall policy)
     #[prost(string, tag = "11")]
     pub policy_uri: ::prost::alloc::string::String,
     /// The firewall rule's type.
@@ -635,6 +680,7 @@ pub struct FirewallInfo {
 /// Nested message and enum types in `FirewallInfo`.
 pub mod firewall_info {
     /// The firewall rule's type.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -756,6 +802,7 @@ pub mod firewall_info {
         }
     }
     /// Target type of the firewall rule.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -801,6 +848,7 @@ pub mod firewall_info {
     }
 }
 /// For display only. Metadata associated with a Compute Engine route.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RouteInfo {
     /// Type of route.
@@ -817,8 +865,9 @@ pub struct RouteInfo {
     /// Name of a route.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a route. SUBNET, STATIC, PEERING_SUBNET (only for peering network)
-    /// and POLICY_BASED routes only.
+    /// URI of a route in format
+    /// "projects/{project}/global/routes/{route}". SUBNET, STATIC,
+    /// PEERING_SUBNET (only for peering network) and POLICY_BASED routes only.
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Region of the route. DYNAMIC, PEERING_DYNAMIC, POLICY_BASED and ADVERTISED
@@ -837,7 +886,8 @@ pub struct RouteInfo {
     #[deprecated]
     #[prost(string, tag = "4")]
     pub next_hop: ::prost::alloc::string::String,
-    /// URI of a VPC network where route is located.
+    /// URI of a VPC network where route is located in format
+    /// "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "5")]
     pub network_uri: ::prost::alloc::string::String,
     /// Priority of the route.
@@ -858,16 +908,21 @@ pub struct RouteInfo {
     /// Protocols of the route. POLICY_BASED routes only.
     #[prost(string, repeated, tag = "13")]
     pub protocols: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    /// URI of the NCC Hub the route is advertised by. PEERING_SUBNET and
+    /// URI of the NCC Hub the route is advertised by in format
+    /// "projects/{project}/locations/global/hubs/{hub}". PEERING_SUBNET and
     /// PEERING_DYNAMIC routes that are advertised by NCC Hub only.
     #[prost(string, optional, tag = "15")]
     pub ncc_hub_uri: ::core::option::Option<::prost::alloc::string::String>,
-    /// URI of the destination NCC Spoke. PEERING_SUBNET and PEERING_DYNAMIC routes
-    /// that are advertised by NCC Hub only.
+    /// URI of the destination NCC Spoke in format
+    /// "projects/{project}/locations/{location}/spokes/{spoke}" (regional) or
+    /// "projects/{project}/locations/global/spokes/{spoke}" (global).
+    /// PEERING_SUBNET and PEERING_DYNAMIC routes that are advertised by NCC Hub
+    /// only.
     #[prost(string, optional, tag = "16")]
     pub ncc_spoke_uri: ::core::option::Option<::prost::alloc::string::String>,
     /// For ADVERTISED dynamic routes, the URI of the Cloud Router that advertised
-    /// the corresponding IP prefix.
+    /// the corresponding IP prefix in format
+    /// "projects/{project}/regions/{region}/routers/{router}".
     #[prost(string, optional, tag = "17")]
     pub advertised_route_source_router_uri: ::core::option::Option<
         ::prost::alloc::string::String,
@@ -885,11 +940,13 @@ pub struct RouteInfo {
     /// URI of the next hop resource.
     #[prost(string, tag = "20")]
     pub next_hop_uri: ::prost::alloc::string::String,
-    /// URI of a VPC network where the next hop resource is located.
+    /// URI of a VPC network where the next hop resource is located in format
+    /// "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "21")]
     pub next_hop_network_uri: ::prost::alloc::string::String,
     /// For PEERING_SUBNET and PEERING_STATIC routes, the URI of the originating
     /// SUBNET/STATIC route.
+    /// Format: `projects/{project_id}/global/routes/{route_id}`
     #[prost(string, tag = "22")]
     pub originating_route_uri: ::prost::alloc::string::String,
     /// For PEERING_SUBNET, PEERING_STATIC and PEERING_DYNAMIC routes, the name of
@@ -898,12 +955,15 @@ pub struct RouteInfo {
     pub originating_route_display_name: ::prost::alloc::string::String,
     /// For PEERING_SUBNET and PEERING_DYNAMIC routes that are advertised by NCC
     /// Hub, the URI of the corresponding route in NCC Hub's routing table.
+    /// Format:
+    /// `projects/{project_id}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}/routes/{route_id}`
     #[prost(string, tag = "24")]
     pub ncc_hub_route_uri: ::prost::alloc::string::String,
 }
 /// Nested message and enum types in `RouteInfo`.
 pub mod route_info {
     /// Type of route:
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -973,6 +1033,7 @@ pub mod route_info {
         }
     }
     /// Type of next hop:
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1069,6 +1130,7 @@ pub mod route_info {
         }
     }
     /// Indicates where routes are applicable.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1117,6 +1179,7 @@ pub mod route_info {
 /// some Google Services use special routes within Google production
 /// infrastructure to reach Compute Engine Instances.
 /// <https://cloud.google.com/vpc/docs/routes#special_return_paths>
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GoogleServiceInfo {
     /// Source IP address.
@@ -1129,6 +1192,7 @@ pub struct GoogleServiceInfo {
 /// Nested message and enum types in `GoogleServiceInfo`.
 pub mod google_service_info {
     /// Recognized type of a Google Service.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1206,12 +1270,16 @@ pub mod google_service_info {
     }
 }
 /// For display only. Metadata associated with a Compute Engine forwarding rule.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ForwardingRuleInfo {
     /// Name of the forwarding rule.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of the forwarding rule.
+    /// URI of the forwarding rule in format
+    /// "projects/{project}/global/forwardingRules/{forwarding_rule}" (global) or
+    /// "projects/{project}/regions/{region}/forwardingRules/{forwarding_rule}"
+    /// (regional).
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Protocol defined in the forwarding rule that matches the packet.
@@ -1226,7 +1294,8 @@ pub struct ForwardingRuleInfo {
     /// Target type of the forwarding rule.
     #[prost(string, tag = "5")]
     pub target: ::prost::alloc::string::String,
-    /// Network URI.
+    /// URI of a VPC network where the forwarding rule is located in format
+    /// "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "7")]
     pub network_uri: ::prost::alloc::string::String,
     /// Region of the forwarding rule. Set only for regional forwarding rules.
@@ -1237,7 +1306,8 @@ pub struct ForwardingRuleInfo {
     #[prost(string, tag = "9")]
     pub load_balancer_name: ::prost::alloc::string::String,
     /// URI of the PSC service attachment this forwarding rule targets (if
-    /// applicable).
+    /// applicable) in format
+    /// "projects/{project}/regions/{region}/serviceAttachments/{service_attachment}".
     #[prost(string, tag = "10")]
     pub psc_service_attachment_uri: ::prost::alloc::string::String,
     /// PSC Google API target this forwarding rule targets (if applicable).
@@ -1245,6 +1315,7 @@ pub struct ForwardingRuleInfo {
     pub psc_google_api_target: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a load balancer.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LoadBalancerInfo {
     /// Type of the load balancer.
@@ -1262,13 +1333,20 @@ pub struct LoadBalancerInfo {
     /// Type of load balancer's backend configuration.
     #[prost(enumeration = "load_balancer_info::BackendType", tag = "4")]
     pub backend_type: i32,
-    /// Backend configuration URI.
+    /// URI of the backend associated with the load balancer.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/regions/{region}/backendServices/{backend_service_id}`
+    /// * `projects/{project_id}/global/backendServices/{backend_service_id}`
+    /// * `projects/{project_id}/regions/{region}/targetPools/{target_pool_id}`
+    /// * `projects/{project_id}/zones/{zone}/targetInstances/{target_instance_id}`
     #[prost(string, tag = "5")]
     pub backend_uri: ::prost::alloc::string::String,
 }
 /// Nested message and enum types in `LoadBalancerInfo`.
 pub mod load_balancer_info {
     /// The type definition for a load balancer:
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1324,6 +1402,7 @@ pub mod load_balancer_info {
         }
     }
     /// The type definition for a load balancer backend configuration:
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1372,12 +1451,22 @@ pub mod load_balancer_info {
     }
 }
 /// For display only. Metadata associated with a specific load balancer backend.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LoadBalancerBackend {
     /// Name of a Compute Engine instance or network endpoint.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Compute Engine instance or network endpoint.
+    /// URI of the backend instance or network endpoint.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/zones/{zone}/instances/{instance_id}` (instance)
+    /// * `projects/{project_id}/zones/{zone}/networkEndpointGroups/{neg_id}`
+    ///   (zonal NEG)
+    /// * `projects/{project_id}/regions/{region}/networkEndpointGroups/{neg_id}`
+    ///   (regional NEG)
+    /// * `projects/{project_id}/global/networkEndpointGroups/{neg_id}` (global
+    ///   NEG)
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// State of the health check firewall configuration.
@@ -1397,6 +1486,7 @@ pub struct LoadBalancerBackend {
 /// Nested message and enum types in `LoadBalancerBackend`.
 pub mod load_balancer_backend {
     /// State of a health check firewall configuration:
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1446,12 +1536,15 @@ pub mod load_balancer_backend {
     }
 }
 /// For display only. Metadata associated with a hybrid subnet.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct HybridSubnetInfo {
     /// Name of a hybrid subnet.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a hybrid subnet.
+    /// URI of the hybrid subnet.
+    /// Format:
+    /// `projects/{project_id}/regions/{region}/subnetworks/{subnetwork_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Name of a Google Cloud region where the hybrid subnet is configured.
@@ -1459,23 +1552,31 @@ pub struct HybridSubnetInfo {
     pub region: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a Compute Engine VPN gateway.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct VpnGatewayInfo {
     /// Name of a VPN gateway.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a VPN gateway.
+    /// URI of the VPN gateway.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/regions/{region}/vpnGateways/{vpn_gateway_id}` (HA
+    ///   VPN gateway)
+    /// * `projects/{project_id}/regions/{region}/targetVpnGateways/{target_vpn_gateway_id}` (Classic VPN gateway)
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
-    /// URI of a Compute Engine network where the VPN gateway is configured.
+    /// URI of the VPC network where the VPN gateway is configured.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "3")]
     pub network_uri: ::prost::alloc::string::String,
     /// IP address of the VPN gateway.
     #[prost(string, tag = "4")]
     pub ip_address: ::prost::alloc::string::String,
-    /// A VPN tunnel that is associated with this VPN gateway.
+    /// URI of the VPN tunnel associated with the VPN gateway.
     /// There may be multiple VPN tunnels configured on a VPN gateway, and only
     /// the one relevant to the test is displayed.
+    /// Format: `projects/{project_id}/regions/{region}/vpnTunnels/{vpn_tunnel_id}`
     #[prost(string, tag = "5")]
     pub vpn_tunnel_uri: ::prost::alloc::string::String,
     /// Name of a Google Cloud region where this VPN gateway is configured.
@@ -1483,18 +1584,31 @@ pub struct VpnGatewayInfo {
     pub region: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a Compute Engine VPN tunnel.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct VpnTunnelInfo {
     /// Name of a VPN tunnel.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a VPN tunnel.
+    /// URI of the VPN tunnel.
+    /// Format: `projects/{project_id}/regions/{region}/vpnTunnels/{vpn_tunnel_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// URI of the VPN gateway at local end of the tunnel.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/regions/{region}/vpnGateways/{vpn_gateway_id}` (HA
+    ///   VPN gateway)
+    /// * `projects/{project_id}/regions/{region}/targetVpnGateways/{target_vpn_gateway_id}` (Classic VPN gateway)
     #[prost(string, tag = "3")]
     pub source_gateway: ::prost::alloc::string::String,
     /// URI of a VPN gateway at remote end of the tunnel.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/regions/{region}/vpnGateways/{vpn_gateway_id}`
+    ///   (GCP HA VPN gateway)
+    /// * `projects/{project_id}/global/peerVpnGateways/{peer_vpn_gateway_id}` (GCP
+    ///   peer VPN gateway)
     #[prost(string, tag = "4")]
     pub remote_gateway: ::prost::alloc::string::String,
     /// Remote VPN gateway's IP address.
@@ -1503,7 +1617,8 @@ pub struct VpnTunnelInfo {
     /// Local VPN gateway's IP address.
     #[prost(string, tag = "6")]
     pub source_gateway_ip: ::prost::alloc::string::String,
-    /// URI of a Compute Engine network where the VPN tunnel is configured.
+    /// URI of the VPC network where the VPN tunnel is configured.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "7")]
     pub network_uri: ::prost::alloc::string::String,
     /// Name of a Google Cloud region where this VPN tunnel is configured.
@@ -1517,6 +1632,7 @@ pub struct VpnTunnelInfo {
 pub mod vpn_tunnel_info {
     /// Types of VPN routing policy. For details, refer to [Networks and Tunnel
     /// routing](<https://cloud.google.com/network-connectivity/docs/vpn/concepts/choosing-networks-routing/>).
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1565,16 +1681,19 @@ pub mod vpn_tunnel_info {
     }
 }
 /// For display only. Metadata associated with an Interconnect attachment.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct InterconnectAttachmentInfo {
     /// Name of an Interconnect attachment.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of an Interconnect attachment.
+    /// URI of the Interconnect attachment.
+    /// Format:
+    /// `projects/{project_id}/regions/{region}/interconnectAttachments/{attachment_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
-    /// URI of the Interconnect where the Interconnect attachment is
-    /// configured.
+    /// URI of the Interconnect.
+    /// Format: `projects/{project_id}/global/interconnects/{interconnect_id}`
     #[prost(string, tag = "3")]
     pub interconnect_uri: ::prost::alloc::string::String,
     /// Name of a Google Cloud region where the Interconnect attachment is
@@ -1582,6 +1701,7 @@ pub struct InterconnectAttachmentInfo {
     #[prost(string, tag = "4")]
     pub region: ::prost::alloc::string::String,
     /// URI of the Cloud Router to be used for dynamic routing.
+    /// Format: `projects/{project_id}/regions/{region}/routers/{router_id}`
     #[prost(string, tag = "5")]
     pub cloud_router_uri: ::prost::alloc::string::String,
     /// The type of interconnect attachment this is.
@@ -1594,6 +1714,7 @@ pub struct InterconnectAttachmentInfo {
 /// Nested message and enum types in `InterconnectAttachmentInfo`.
 pub mod interconnect_attachment_info {
     /// What type of interconnect attachment this is.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1648,6 +1769,7 @@ pub mod interconnect_attachment_info {
 /// For display only. The specification of the endpoints for the test.
 /// EndpointInfo is derived from source and destination Endpoint and validated
 /// by the backend data plane model.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EndpointInfo {
     /// Source IP address.
@@ -1666,9 +1788,11 @@ pub struct EndpointInfo {
     #[prost(int32, tag = "5")]
     pub destination_port: i32,
     /// URI of the network where this packet originates from.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "6")]
     pub source_network_uri: ::prost::alloc::string::String,
     /// URI of the network where this packet is sent to.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "7")]
     pub destination_network_uri: ::prost::alloc::string::String,
     /// URI of the source telemetry agent this packet originates from.
@@ -1676,12 +1800,17 @@ pub struct EndpointInfo {
     pub source_agent_uri: ::prost::alloc::string::String,
 }
 /// Details of the final state "deliver" and associated resource.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeliverInfo {
     /// Target type where the packet is delivered to.
     #[prost(enumeration = "deliver_info::Target", tag = "1")]
     pub target: i32,
     /// URI of the resource that the packet is delivered to.
+    /// For example:
+    ///
+    /// * `"projects/{project}/zones/{zone}/instances/{instance}"`
+    /// * `"projects/{project}/regions/{region}/networkEndpointGroups/{network_endpoint_group}"`
     #[prost(string, tag = "2")]
     pub resource_uri: ::prost::alloc::string::String,
     /// IP address of the target (if applicable).
@@ -1702,6 +1831,7 @@ pub struct DeliverInfo {
 /// Nested message and enum types in `DeliverInfo`.
 pub mod deliver_info {
     /// Deliver target types:
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1758,6 +1888,10 @@ pub mod deliver_info {
         GkePod = 19,
         /// Target is a Cloud Run Job. Used only for return traces.
         CloudRunJob = 20,
+        /// Target is a DMS Private Connection. Used only for return traces.
+        DmsPrivateConnection = 21,
+        /// Target is a Datastream Private Connection. Used only for return traces.
+        DatastreamPrivateConnection = 22,
     }
     impl Target {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -1786,6 +1920,8 @@ pub mod deliver_info {
                 Self::RedisCluster => "REDIS_CLUSTER",
                 Self::GkePod => "GKE_POD",
                 Self::CloudRunJob => "CLOUD_RUN_JOB",
+                Self::DmsPrivateConnection => "DMS_PRIVATE_CONNECTION",
+                Self::DatastreamPrivateConnection => "DATASTREAM_PRIVATE_CONNECTION",
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1811,11 +1947,16 @@ pub mod deliver_info {
                 "REDIS_CLUSTER" => Some(Self::RedisCluster),
                 "GKE_POD" => Some(Self::GkePod),
                 "CLOUD_RUN_JOB" => Some(Self::CloudRunJob),
+                "DMS_PRIVATE_CONNECTION" => Some(Self::DmsPrivateConnection),
+                "DATASTREAM_PRIVATE_CONNECTION" => {
+                    Some(Self::DatastreamPrivateConnection)
+                }
                 _ => None,
             }
         }
     }
     /// Recognized type of a Google Service.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1883,12 +2024,19 @@ pub mod deliver_info {
     }
 }
 /// Details of the final state "forward" and associated resource.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ForwardInfo {
     /// Target type where this packet is forwarded to.
     #[prost(enumeration = "forward_info::Target", tag = "1")]
     pub target: i32,
     /// URI of the resource that the packet is forwarded to.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/global/networks/{network_id}` (VPC peering
+    ///   network)
+    /// * `projects/{project_id}/regions/{region}/vpnGateways/{vpn_gateway_id}`
+    ///   (VPN gateway)
     #[prost(string, tag = "2")]
     pub resource_uri: ::prost::alloc::string::String,
     /// IP address of the target (if applicable).
@@ -1898,6 +2046,7 @@ pub struct ForwardInfo {
 /// Nested message and enum types in `ForwardInfo`.
 pub mod forward_info {
     /// Forward target types.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -1980,12 +2129,18 @@ pub mod forward_info {
     }
 }
 /// Details of the final state "abort" and associated resource.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AbortInfo {
     /// Causes that the analysis is aborted.
     #[prost(enumeration = "abort_info::Cause", tag = "1")]
     pub cause: i32,
     /// URI of the resource that caused the abort.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/global/networks/{network_id}` (VPC network)
+    /// * `projects/{project_id}/zones/{zone}/instances/{instance_id}` (VM
+    ///   instance)
     #[prost(string, tag = "2")]
     pub resource_uri: ::prost::alloc::string::String,
     /// IP address that caused the abort.
@@ -2001,6 +2156,7 @@ pub struct AbortInfo {
 /// Nested message and enum types in `AbortInfo`.
 pub mod abort_info {
     /// Abort cause types:
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -2345,12 +2501,17 @@ pub mod abort_info {
     }
 }
 /// Details of the final state "drop" and associated resource.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DropInfo {
     /// Cause that the packet is dropped.
     #[prost(enumeration = "drop_info::Cause", tag = "1")]
     pub cause: i32,
     /// URI of the resource that caused the drop.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/global/firewalls/{firewall_id}` (firewall rule)
+    /// * `projects/{project_id}/global/routes/{route_id}` (route)
     #[prost(string, tag = "2")]
     pub resource_uri: ::prost::alloc::string::String,
     /// Source IP address of the dropped packet (if relevant).
@@ -2372,6 +2533,7 @@ pub struct DropInfo {
 /// Nested message and enum types in `DropInfo`.
 pub mod drop_info {
     /// Drop cause types:
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -2495,6 +2657,10 @@ pub mod drop_info {
         DroppedInsideGkeService = 18,
         /// Packet was dropped inside Cloud SQL Service.
         DroppedInsideCloudSqlService = 19,
+        /// Packet was dropped inside DMS Private Connection.
+        DroppedInsideDmsPrivateConnection = 114,
+        /// Packet was dropped inside Datastream Private Connection.
+        DroppedInsideDatastreamPrivateConnection = 115,
         /// Packet was dropped because there is no peering between the originating
         /// network and the Google Managed Services Network.
         GoogleManagedServiceNoPeering = 20,
@@ -2697,6 +2863,9 @@ pub mod drop_info {
         /// Packet is dropped because there is no valid matching route from the
         /// network of the Google-managed service to the destination.
         NoValidRouteFromGoogleManagedNetworkToDestination = 110,
+        /// Packet is dropped due to no running instance found for private
+        /// connection.
+        PrivateConnectionNoRunningInstance = 111,
     }
     impl Cause {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -2774,6 +2943,12 @@ pub mod drop_info {
                 }
                 Self::DroppedInsideGkeService => "DROPPED_INSIDE_GKE_SERVICE",
                 Self::DroppedInsideCloudSqlService => "DROPPED_INSIDE_CLOUD_SQL_SERVICE",
+                Self::DroppedInsideDmsPrivateConnection => {
+                    "DROPPED_INSIDE_DMS_PRIVATE_CONNECTION"
+                }
+                Self::DroppedInsideDatastreamPrivateConnection => {
+                    "DROPPED_INSIDE_DATASTREAM_PRIVATE_CONNECTION"
+                }
                 Self::GoogleManagedServiceNoPeering => {
                     "GOOGLE_MANAGED_SERVICE_NO_PEERING"
                 }
@@ -2917,6 +3092,9 @@ pub mod drop_info {
                 Self::NoValidRouteFromGoogleManagedNetworkToDestination => {
                     "NO_VALID_ROUTE_FROM_GOOGLE_MANAGED_NETWORK_TO_DESTINATION"
                 }
+                Self::PrivateConnectionNoRunningInstance => {
+                    "PRIVATE_CONNECTION_NO_RUNNING_INSTANCE"
+                }
             }
         }
         /// Creates an enum from field names used in the ProtoBuf definition.
@@ -3000,6 +3178,12 @@ pub mod drop_info {
                 "DROPPED_INSIDE_GKE_SERVICE" => Some(Self::DroppedInsideGkeService),
                 "DROPPED_INSIDE_CLOUD_SQL_SERVICE" => {
                     Some(Self::DroppedInsideCloudSqlService)
+                }
+                "DROPPED_INSIDE_DMS_PRIVATE_CONNECTION" => {
+                    Some(Self::DroppedInsideDmsPrivateConnection)
+                }
+                "DROPPED_INSIDE_DATASTREAM_PRIVATE_CONNECTION" => {
+                    Some(Self::DroppedInsideDatastreamPrivateConnection)
                 }
                 "GOOGLE_MANAGED_SERVICE_NO_PEERING" => {
                     Some(Self::GoogleManagedServiceNoPeering)
@@ -3164,6 +3348,9 @@ pub mod drop_info {
                 "NO_VALID_ROUTE_FROM_GOOGLE_MANAGED_NETWORK_TO_DESTINATION" => {
                     Some(Self::NoValidRouteFromGoogleManagedNetworkToDestination)
                 }
+                "PRIVATE_CONNECTION_NO_RUNNING_INSTANCE" => {
+                    Some(Self::PrivateConnectionNoRunningInstance)
+                }
                 _ => None,
             }
         }
@@ -3171,12 +3358,20 @@ pub mod drop_info {
 }
 /// For display only. Metadata associated with a Google Kubernetes Engine (GKE)
 /// cluster master.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GkeMasterInfo {
-    /// URI of a GKE cluster.
+    /// URI of the GKE cluster.
+    /// Format:
+    ///
+    /// * `projects/{project_id}/locations/{location}/clusters/{cluster_id}`
+    ///   (regional cluster)
+    /// * `projects/{project_id}/zones/{zone}/clusters/{cluster_id}` (zonal
+    ///   cluster)
     #[prost(string, tag = "2")]
     pub cluster_uri: ::prost::alloc::string::String,
-    /// URI of a GKE cluster network.
+    /// URI of the GKE cluster network.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "4")]
     pub cluster_network_uri: ::prost::alloc::string::String,
     /// Internal IP address of a GKE cluster control plane.
@@ -3191,6 +3386,7 @@ pub struct GkeMasterInfo {
 }
 /// For display only. Metadata associated with a Google Kubernetes Engine (GKE)
 /// Pod.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GkePodInfo {
     /// URI of a GKE Pod.
@@ -3205,11 +3401,13 @@ pub struct GkePodInfo {
     #[prost(string, tag = "2")]
     pub ip_address: ::prost::alloc::string::String,
     /// URI of the network containing the GKE Pod.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "3")]
     pub network_uri: ::prost::alloc::string::String,
 }
 /// For display only. Contains information about why IP masquerading was skipped
 /// for the packet.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IpMasqueradingSkippedInfo {
     /// Reason why IP masquerading was not applied.
@@ -3224,6 +3422,7 @@ pub struct IpMasqueradingSkippedInfo {
 /// Nested message and enum types in `IpMasqueradingSkippedInfo`.
 pub mod ip_masquerading_skipped_info {
     /// Reason why IP masquerading was skipped.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -3306,6 +3505,7 @@ pub mod ip_masquerading_skipped_info {
     }
 }
 /// For display only. Metadata associated with a GKE Network Policy.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GkeNetworkPolicyInfo {
     /// The name of the Network Policy.
@@ -3327,6 +3527,7 @@ pub struct GkeNetworkPolicyInfo {
 }
 /// For display only. Contains information about why GKE Network Policy
 /// evaluation was skipped.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GkeNetworkPolicySkippedInfo {
     /// Reason why Network Policy evaluation was skipped.
@@ -3335,6 +3536,7 @@ pub struct GkeNetworkPolicySkippedInfo {
 }
 /// Nested message and enum types in `GkeNetworkPolicySkippedInfo`.
 pub mod gke_network_policy_skipped_info {
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -3408,16 +3610,18 @@ pub mod gke_network_policy_skipped_info {
     }
 }
 /// For display only. Metadata associated with a Cloud SQL instance.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloudSqlInstanceInfo {
     /// Name of a Cloud SQL instance.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud SQL instance.
+    /// URI of a Cloud SQL instance in format
+    /// "projects/{project}/instances/{instance}"
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// URI of a Cloud SQL instance network or empty string if the instance does
-    /// not have one.
+    /// not have one. In format "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "4")]
     pub network_uri: ::prost::alloc::string::String,
     /// Internal IP address of a Cloud SQL instance.
@@ -3431,15 +3635,18 @@ pub struct CloudSqlInstanceInfo {
     pub region: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a Cloud Redis Instance.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RedisInstanceInfo {
     /// Name of a Cloud Redis Instance.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud Redis Instance.
+    /// URI of a Cloud Redis Instance in format
+    /// "projects/{project}/locations/{location}/instances/{instance}"
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
-    /// URI of a Cloud Redis Instance network.
+    /// URI of a Cloud Redis Instance network in format
+    /// "projects/{project}/global/networks/{network}".
     #[prost(string, tag = "3")]
     pub network_uri: ::prost::alloc::string::String,
     /// Primary endpoint IP address of a Cloud Redis Instance.
@@ -3453,6 +3660,7 @@ pub struct RedisInstanceInfo {
     pub region: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a Redis Cluster.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RedisClusterInfo {
     /// Name of a Redis Cluster.
@@ -3478,12 +3686,15 @@ pub struct RedisClusterInfo {
     pub location: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a Cloud Function.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloudFunctionInfo {
     /// Name of a Cloud Function.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud Function.
+    /// URI of the Cloud Function.
+    /// Format:
+    /// `projects/{project_id}/locations/{location}/functions/{function_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Location in which the Cloud Function is deployed.
@@ -3494,28 +3705,35 @@ pub struct CloudFunctionInfo {
     pub version_id: i64,
 }
 /// For display only. Metadata associated with a Cloud Run revision.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloudRunRevisionInfo {
     /// Name of a Cloud Run revision.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud Run revision.
+    /// URI of the Cloud Run revision.
+    /// Format:
+    /// `projects/{project_id}/locations/{location}/revisions/{revision_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Location in which this revision is deployed.
     #[prost(string, tag = "4")]
     pub location: ::prost::alloc::string::String,
     /// URI of Cloud Run service this revision belongs to.
+    /// Format: `projects/{project_id}/locations/{location}/services/{service_id}`
+    /// Mutually exclusive with `worker_pool_uri`.
     #[prost(string, tag = "5")]
     pub service_uri: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a Cloud Run job.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CloudRunJobInfo {
     /// Name of a Cloud Run job.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of a Cloud Run job.
+    /// URI of the Cloud Run job.
+    /// Format: `projects/{project_id}/locations/{location}/jobs/{job_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Location in which this job is deployed.
@@ -3523,12 +3741,14 @@ pub struct CloudRunJobInfo {
     pub location: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with an App Engine version.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AppEngineVersionInfo {
     /// Name of an App Engine version.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
-    /// URI of an App Engine version.
+    /// URI of the App Engine version.
+    /// Format: `apps/{app_id}/services/{service_id}/versions/{version_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Runtime of the App Engine version.
@@ -3539,12 +3759,15 @@ pub struct AppEngineVersionInfo {
     pub environment: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a VPC connector.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct VpcConnectorInfo {
     /// Name of a VPC connector.
     #[prost(string, tag = "1")]
     pub display_name: ::prost::alloc::string::String,
     /// URI of a VPC connector.
+    /// Format:
+    /// `projects/{project_id}/locations/{location}/connectors/{connector_id}`
     #[prost(string, tag = "2")]
     pub uri: ::prost::alloc::string::String,
     /// Location in which the VPC connector is deployed.
@@ -3553,12 +3776,16 @@ pub struct VpcConnectorInfo {
 }
 /// For display only. Metadata associated with a serverless direct VPC egress
 /// connection.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DirectVpcEgressConnectionInfo {
-    /// URI of direct access network.
+    /// URI of the VPC network for direct egress.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "1")]
     pub network_uri: ::prost::alloc::string::String,
-    /// URI of direct access subnetwork.
+    /// URI of the subnetwork for direct egress.
+    /// Format:
+    /// `projects/{project_id}/regions/{region}/subnetworks/{subnetwork_id}`
     #[prost(string, tag = "2")]
     pub subnetwork_uri: ::prost::alloc::string::String,
     /// Selected IP range.
@@ -3572,6 +3799,7 @@ pub struct DirectVpcEgressConnectionInfo {
     pub region: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a serverless public connection.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ServerlessExternalConnectionInfo {
     /// Selected starting IP address, from the Google dynamic address pool.
@@ -3579,6 +3807,7 @@ pub struct ServerlessExternalConnectionInfo {
     pub selected_ip_address: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with NAT.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct NatInfo {
     /// Type of NAT.
@@ -3587,7 +3816,8 @@ pub struct NatInfo {
     /// IP protocol in string format, for example: "TCP", "UDP", "ICMP".
     #[prost(string, tag = "2")]
     pub protocol: ::prost::alloc::string::String,
-    /// URI of the network where NAT translation takes place.
+    /// URI of the VPC network where NAT translation takes place.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "3")]
     pub network_uri: ::prost::alloc::string::String,
     /// Source IP address before NAT translation.
@@ -3616,7 +3846,8 @@ pub struct NatInfo {
     /// UDP.
     #[prost(int32, tag = "11")]
     pub new_destination_port: i32,
-    /// Uri of the Cloud Router. Only valid when type is CLOUD_NAT.
+    /// URI of the Cloud Router. Only valid when type is CLOUD_NAT.
+    /// Format: `projects/{project_id}/regions/{region}/routers/{router_id}`
     #[prost(string, tag = "12")]
     pub router_uri: ::prost::alloc::string::String,
     /// The name of Cloud NAT Gateway. Only valid when type is CLOUD_NAT.
@@ -3629,6 +3860,7 @@ pub struct NatInfo {
 /// Nested message and enum types in `NatInfo`.
 pub mod nat_info {
     /// Types of NAT.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -3684,6 +3916,7 @@ pub mod nat_info {
         }
     }
     /// Types of Cloud NAT gateway.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -3740,6 +3973,7 @@ pub mod nat_info {
     }
 }
 /// For display only. Metadata associated with ProxyConnection.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ProxyConnectionInfo {
     /// IP protocol in string format, for example: "TCP", "UDP", "ICMP".
@@ -3772,14 +4006,18 @@ pub struct ProxyConnectionInfo {
     /// UDP.
     #[prost(int32, tag = "9")]
     pub new_destination_port: i32,
-    /// Uri of proxy subnet.
+    /// URI of the proxy subnet.
+    /// Format:
+    /// `projects/{project_id}/regions/{region}/subnetworks/{subnetwork_id}`
     #[prost(string, tag = "10")]
     pub subnet_uri: ::prost::alloc::string::String,
-    /// URI of the network where connection is proxied.
+    /// URI of the VPC network where connection is proxied.
+    /// Format: `projects/{project_id}/global/networks/{network_id}`
     #[prost(string, tag = "11")]
     pub network_uri: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with the load balancer backend.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LoadBalancerBackendInfo {
     /// Display name of the backend. For example, it might be an instance name for
@@ -3787,30 +4025,52 @@ pub struct LoadBalancerBackendInfo {
     /// endpoint group backends.
     #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    /// URI of the backend instance (if applicable). Populated for instance group
-    /// backends, and zonal NEG backends.
+    /// URI of the backend instance (if applicable) in format
+    /// "projects/{project}/zones/{zone}/instances/{instance}". Populated for
+    /// instance group backends, and zonal NEG backends.
     #[prost(string, tag = "2")]
     pub instance_uri: ::prost::alloc::string::String,
-    /// URI of the backend service this backend belongs to (if applicable).
+    /// URI of the backend service this backend belongs to (if applicable) in
+    /// format
+    /// "projects/{project}/regions/{region}/backendServices/{backend_service}"
+    /// (regional) or "projects/{project}/global/backendServices/{backend_service}"
+    /// (global).
     #[prost(string, tag = "3")]
     pub backend_service_uri: ::prost::alloc::string::String,
-    /// URI of the instance group this backend belongs to (if applicable).
+    /// URI of the instance group this backend belongs to (if applicable) in
+    /// format "projects/{project}/zones/{zone}/instanceGroups/{instance_group}".
     #[prost(string, tag = "4")]
     pub instance_group_uri: ::prost::alloc::string::String,
-    /// URI of the network endpoint group this backend belongs to (if applicable).
+    /// URI of the network endpoint group this backend belongs to (if applicable)
+    /// Format:
+    ///
+    /// * `projects/{project_id}/zones/{zone}/networkEndpointGroups/{neg_id}`
+    ///   (zonal NEG)
+    /// * `projects/{project_id}/regions/{region}/networkEndpointGroups/{neg_id}`
+    ///   (regional NEG)
+    /// * `projects/{project_id}/global/networkEndpointGroups/{neg_id}` (global
+    ///   NEG)
     #[prost(string, tag = "5")]
     pub network_endpoint_group_uri: ::prost::alloc::string::String,
-    /// URI of the backend bucket this backend targets (if applicable).
+    /// URI of the backend bucket this backend targets (if applicable) in format
+    /// "projects/{project}/global/backendBuckets/{backend_bucket}".
     #[prost(string, tag = "8")]
     pub backend_bucket_uri: ::prost::alloc::string::String,
     /// URI of the PSC service attachment this PSC NEG backend targets (if
-    /// applicable).
+    /// applicable) in format
+    /// "projects/{project}/regions/{region}/serviceAttachments/{service_attachment}".
     #[prost(string, tag = "9")]
     pub psc_service_attachment_uri: ::prost::alloc::string::String,
     /// PSC Google API target this PSC NEG backend targets (if applicable).
     #[prost(string, tag = "10")]
     pub psc_google_api_target: ::prost::alloc::string::String,
     /// URI of the health check attached to this backend (if applicable).
+    /// Format:
+    ///
+    /// * `projects/{project_id}/global/healthChecks/{health_check_id}`
+    /// * `projects/{project_id}/regions/{region}/healthChecks/{health_check_id}`
+    /// * `projects/{project_id}/global/httpHealthChecks/{health_check_id}`
+    ///   (legacy)
     #[prost(string, tag = "6")]
     pub health_check_uri: ::prost::alloc::string::String,
     /// Output only. Health check firewalls configuration state for the backend.
@@ -3828,6 +4088,7 @@ pub struct LoadBalancerBackendInfo {
 /// Nested message and enum types in `LoadBalancerBackendInfo`.
 pub mod load_balancer_backend_info {
     /// Health check firewalls configuration state enum.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -3892,6 +4153,7 @@ pub mod load_balancer_backend_info {
     }
 }
 /// For display only. Metadata associated with Storage Bucket.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StorageBucketInfo {
     /// Cloud Storage Bucket name.
@@ -3900,24 +4162,39 @@ pub struct StorageBucketInfo {
 }
 /// For display only. Metadata associated with the serverless network endpoint
 /// group backend.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ServerlessNegInfo {
-    /// URI of the serverless network endpoint group.
+    /// URI of the serverless network endpoint group in format
+    /// "projects/{project}/regions/{region}/networkEndpointGroups/{network_endpoint_group}".
     #[prost(string, tag = "1")]
     pub neg_uri: ::prost::alloc::string::String,
 }
 /// For display only. Metadata associated with a layer 7 packet inspection by the
 /// firewall.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct NgfwPacketInspectionInfo {
     /// URI of the security profile group associated with this firewall packet
     /// inspection.
+    /// Format:
+    /// `organizations/{organization_id}/locations/global/securityProfileGroups/{security_profile_group_id}`
     #[prost(string, tag = "1")]
     pub security_profile_group_uri: ::prost::alloc::string::String,
+}
+/// For display only. Metadata associated with a Private Connection.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PrivateConnectionInfo {
+    /// URI of the Private Connection in format
+    /// "projects/{project_id}/locations/{location}/privateConnections/{private_connection_id}"
+    #[prost(string, tag = "1")]
+    pub uri: ::prost::alloc::string::String,
 }
 /// Type of a load balancer. For more information, see [Summary of Google Cloud
 /// load
 /// balancers](<https://cloud.google.com/load-balancing/docs/load-balancing-overview#summary-of-google-cloud-load-balancers>).
+#[allow(clippy::all)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum LoadBalancerType {
@@ -3986,6 +4263,7 @@ impl LoadBalancerType {
     }
 }
 /// A Connectivity Test for a network reachability analysis.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ConnectivityTest {
     /// Identifier. Unique name of the resource using the form:
@@ -4064,6 +4342,7 @@ pub struct ConnectivityTest {
     pub bypass_firewall_checks: bool,
 }
 /// Source or destination of the Connectivity Test.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Endpoint {
     /// The IP address of the endpoint, which can be an external or internal IP.
@@ -4120,6 +4399,18 @@ pub struct Endpoint {
     /// URI.
     #[prost(string, tag = "21")]
     pub gke_pod: ::prost::alloc::string::String,
+    /// A [DMS Private
+    /// Connection](<https://docs.cloud.google.com/database-migration/docs/reference/rest/v1/projects.locations.privateConnections>)
+    /// name format:
+    /// projects/{project}/locations/{location}/privateConnections/{privateConnection}.
+    #[prost(string, tag = "22")]
+    pub dms_private_connection: ::prost::alloc::string::String,
+    /// A [Datastream Private
+    /// Connection](<https://docs.cloud.google.com/datastream/docs/reference/rest/v1/projects.locations.privateConnections>)
+    /// name format:
+    /// projects/{project}/locations/{location}/privateConnections/{privateConnection}.
+    #[prost(string, tag = "23")]
+    pub datastream_private_connection: ::prost::alloc::string::String,
     /// A [Cloud Function](<https://cloud.google.com/functions>). Applicable only to
     /// source endpoint.
     #[prost(message, optional, tag = "10")]
@@ -4159,6 +4450,7 @@ pub struct Endpoint {
 /// Nested message and enum types in `Endpoint`.
 pub mod endpoint {
     /// Wrapper for Cloud Function attributes.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct CloudFunctionEndpoint {
         /// A [Cloud Function](<https://cloud.google.com/functions>) name.
@@ -4166,6 +4458,7 @@ pub mod endpoint {
         pub uri: ::prost::alloc::string::String,
     }
     /// Wrapper for the App Engine service version attributes.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct AppEngineVersionEndpoint {
         /// An [App Engine](<https://cloud.google.com/appengine>) [service
@@ -4175,6 +4468,7 @@ pub mod endpoint {
         pub uri: ::prost::alloc::string::String,
     }
     /// Wrapper for Cloud Run revision attributes.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct CloudRunRevisionEndpoint {
         /// A [Cloud Run](<https://cloud.google.com/run>)
@@ -4191,6 +4485,7 @@ pub mod endpoint {
     }
     /// The type of the network of the IP address endpoint. Relevant for the source
     /// IP address endpoints.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -4255,6 +4550,7 @@ pub mod endpoint {
         }
     }
     /// Type of the target of a forwarding rule.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -4308,6 +4604,7 @@ pub mod endpoint {
     }
 }
 /// Results of the configuration analysis from the last run of the test.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReachabilityDetails {
     /// The overall result of the test's configuration analysis.
@@ -4328,6 +4625,7 @@ pub struct ReachabilityDetails {
 /// Nested message and enum types in `ReachabilityDetails`.
 pub mod reachability_details {
     /// The overall result of the test's configuration analysis.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -4398,6 +4696,7 @@ pub mod reachability_details {
     }
 }
 /// Latency percentile rank and value.
+#[allow(clippy::all)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LatencyPercentile {
     /// Percentage of samples this data point applies to.
@@ -4410,6 +4709,7 @@ pub struct LatencyPercentile {
     pub latency_micros: i64,
 }
 /// Describes measured latency distribution.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LatencyDistribution {
     /// Representative latency percentiles.
@@ -4417,6 +4717,7 @@ pub struct LatencyDistribution {
     pub latency_percentiles: ::prost::alloc::vec::Vec<LatencyPercentile>,
 }
 /// Results of active probing from the last run of the test.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ProbingDetails {
     /// The overall result of active probing.
@@ -4466,6 +4767,7 @@ pub struct ProbingDetails {
 pub mod probing_details {
     /// Representation of a network edge location as per
     /// <https://cloud.google.com/vpc/docs/edge-locations.>
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct EdgeLocation {
         /// Name of the metropolitan area.
@@ -4473,6 +4775,7 @@ pub mod probing_details {
         pub metropolitan_area: ::prost::alloc::string::String,
     }
     /// Probing results for a single edge device.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct SingleEdgeResponse {
         /// The overall result of active probing for this egress device.
@@ -4502,6 +4805,7 @@ pub mod probing_details {
         pub destination_router: ::prost::alloc::string::String,
     }
     /// Overall probing result of the test.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -4558,6 +4862,7 @@ pub mod probing_details {
         }
     }
     /// Abort cause types.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -4603,6 +4908,7 @@ pub mod probing_details {
     }
 }
 /// Request for the `ListConnectivityTests` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListConnectivityTestsRequest {
     /// Required. The parent resource of the Connectivity Tests:
@@ -4642,6 +4948,7 @@ pub struct ListConnectivityTestsRequest {
     pub order_by: ::prost::alloc::string::String,
 }
 /// Response for the `ListConnectivityTests` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListConnectivityTestsResponse {
     /// List of Connectivity Tests.
@@ -4655,6 +4962,7 @@ pub struct ListConnectivityTestsResponse {
     pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// Request for the `GetConnectivityTest` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetConnectivityTestRequest {
     /// Required. `ConnectivityTest` resource name using the form:
@@ -4663,6 +4971,7 @@ pub struct GetConnectivityTestRequest {
     pub name: ::prost::alloc::string::String,
 }
 /// Request for the `CreateConnectivityTest` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateConnectivityTestRequest {
     /// Required. The parent resource of the Connectivity Test to create:
@@ -4684,6 +4993,7 @@ pub struct CreateConnectivityTestRequest {
     pub resource: ::core::option::Option<ConnectivityTest>,
 }
 /// Request for the `UpdateConnectivityTest` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateConnectivityTestRequest {
     /// Required. Mask of fields to update. At least one path must be supplied in
@@ -4695,6 +5005,7 @@ pub struct UpdateConnectivityTestRequest {
     pub resource: ::core::option::Option<ConnectivityTest>,
 }
 /// Request for the `DeleteConnectivityTest` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteConnectivityTestRequest {
     /// Required. Connectivity Test resource name using the form:
@@ -4703,6 +5014,7 @@ pub struct DeleteConnectivityTestRequest {
     pub name: ::prost::alloc::string::String,
 }
 /// Request for the `RerunConnectivityTest` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RerunConnectivityTestRequest {
     /// Required. Connectivity Test resource name using the form:
@@ -4711,6 +5023,7 @@ pub struct RerunConnectivityTestRequest {
     pub name: ::prost::alloc::string::String,
 }
 /// Metadata describing an \[Operation\]\[google.longrunning.Operation\]
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct OperationMetadata {
     /// The time the operation was created.
@@ -5054,6 +5367,7 @@ pub mod reachability_service_client {
     }
 }
 /// A configuration to generate VPC Flow Logs.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct VpcFlowLogsConfig {
     /// Identifier. Unique name of the configuration. The name can have one of the
@@ -5141,6 +5455,7 @@ pub struct VpcFlowLogsConfig {
 /// Nested message and enum types in `VpcFlowLogsConfig`.
 pub mod vpc_flow_logs_config {
     /// Determines whether this configuration will be generating logs.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -5184,6 +5499,7 @@ pub mod vpc_flow_logs_config {
         }
     }
     /// Toggles the aggregation interval for collecting flow logs by 5-tuple.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -5243,6 +5559,7 @@ pub mod vpc_flow_logs_config {
         }
     }
     /// Configures which log fields would be included.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -5291,6 +5608,7 @@ pub mod vpc_flow_logs_config {
     }
     /// Determines whether to include cross project annotations in the logs.
     /// Project configurations will always have CROSS_PROJECT_METADATA_DISABLED.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -5337,6 +5655,7 @@ pub mod vpc_flow_logs_config {
     }
     /// Output only. Indicates whether the target resource exists, for diagnostic
     /// purposes.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -5385,6 +5704,7 @@ pub mod vpc_flow_logs_config {
     /// which traffic is logged. The target resource must belong to the same
     /// project as the configuration.
     /// This field is not supported for organization level configurations.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum TargetResource {
         /// Traffic will be logged from VMs, VPN tunnels and Interconnect Attachments
@@ -5409,6 +5729,7 @@ pub mod vpc_flow_logs_config {
 }
 /// A configuration to generate a response for GetEffectiveVpcFlowLogsConfig
 /// request.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EffectiveVpcFlowLogsConfig {
     /// Unique name of the configuration. The name can have one of the following
@@ -5482,6 +5803,7 @@ pub struct EffectiveVpcFlowLogsConfig {
 /// Nested message and enum types in `EffectiveVpcFlowLogsConfig`.
 pub mod effective_vpc_flow_logs_config {
     /// The scope for this flow log configuration.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -5545,6 +5867,7 @@ pub mod effective_vpc_flow_logs_config {
     /// which traffic is logged. The target resource must belong to the same
     /// project as the configuration.
     /// This field is not supported for organization level configurations.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum TargetResource {
         /// Traffic will be logged from VMs, VPN tunnels and Interconnect Attachments
@@ -5568,6 +5891,7 @@ pub mod effective_vpc_flow_logs_config {
     }
 }
 /// Request for the `ListVpcFlowLogsConfigs` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListVpcFlowLogsConfigsRequest {
     /// Required. The parent resource of the VpcFlowLogsConfig,
@@ -5596,6 +5920,7 @@ pub struct ListVpcFlowLogsConfigsRequest {
     pub order_by: ::prost::alloc::string::String,
 }
 /// Response for the `ListVpcFlowLogsConfigs` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListVpcFlowLogsConfigsResponse {
     /// List of VPC Flow Log configurations.
@@ -5609,6 +5934,7 @@ pub struct ListVpcFlowLogsConfigsResponse {
     pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// Request for the `GetVpcFlowLogsConfig` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetVpcFlowLogsConfigRequest {
     /// Required. The resource name of the VpcFlowLogsConfig,
@@ -5623,6 +5949,7 @@ pub struct GetVpcFlowLogsConfigRequest {
     pub name: ::prost::alloc::string::String,
 }
 /// Request for the `CreateVpcFlowLogsConfig` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateVpcFlowLogsConfigRequest {
     /// Required. The parent resource of the VpcFlowLogsConfig to create,
@@ -5642,6 +5969,7 @@ pub struct CreateVpcFlowLogsConfigRequest {
     pub vpc_flow_logs_config: ::core::option::Option<VpcFlowLogsConfig>,
 }
 /// Request for the `UpdateVpcFlowLogsConfig` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateVpcFlowLogsConfigRequest {
     /// Required. Mask of fields to update. At least one path must be supplied in
@@ -5656,6 +5984,7 @@ pub struct UpdateVpcFlowLogsConfigRequest {
     pub vpc_flow_logs_config: ::core::option::Option<VpcFlowLogsConfig>,
 }
 /// Request for the `DeleteVpcFlowLogsConfig` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteVpcFlowLogsConfigRequest {
     /// Required. The resource name of the VpcFlowLogsConfig,
@@ -5670,6 +5999,7 @@ pub struct DeleteVpcFlowLogsConfigRequest {
     pub name: ::prost::alloc::string::String,
 }
 /// Request for the `QueryOrgVpcFlowLogsConfigs` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct QueryOrgVpcFlowLogsConfigsRequest {
     /// Required. The parent resource of the VpcFlowLogsConfig, specified in
@@ -5690,6 +6020,7 @@ pub struct QueryOrgVpcFlowLogsConfigsRequest {
     pub filter: ::prost::alloc::string::String,
 }
 /// Response for the `QueryVpcFlowLogsConfigs` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryOrgVpcFlowLogsConfigsResponse {
     /// List of VPC Flow Log configurations.
@@ -5703,6 +6034,7 @@ pub struct QueryOrgVpcFlowLogsConfigsResponse {
     pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
 /// Request for the `ShowEffectiveFlowLogsConfigs` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShowEffectiveFlowLogsConfigsRequest {
     /// Required. The parent resource of the VpcFlowLogsConfig, specified in
@@ -5730,6 +6062,7 @@ pub struct ShowEffectiveFlowLogsConfigsRequest {
     pub filter: ::prost::alloc::string::String,
 }
 /// Response for the `ShowEffectiveFlowLogsConfigs` method.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ShowEffectiveFlowLogsConfigsResponse {
     /// List of Effective Vpc Flow Logs configurations.
