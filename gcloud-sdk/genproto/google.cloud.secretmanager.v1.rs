@@ -5,6 +5,7 @@
 /// A \[Secret\]\[google.cloud.secretmanager.v1.Secret\] is made up of zero or more
 /// \[SecretVersions\]\[google.cloud.secretmanager.v1.SecretVersion\] that represent
 /// the secret data.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Secret {
     /// Output only. The resource name of the
@@ -116,6 +117,22 @@ pub struct Secret {
         ::prost::alloc::string::String,
         ::prost::alloc::string::String,
     >,
+    /// Optional. Immutable. This defines the type of the secret.
+    /// Enforces certain structural requirements on the
+    /// \[SecretVersions\]\[google.cloud.secretmanager.v1.SecretVersion\].
+    /// For secret of type UNSPECIFIED, the SecretVersions can be of any type.
+    #[prost(enumeration = "secret::SecretType", tag = "17")]
+    pub secret_type: i32,
+    /// Output only. Defines the policy member for the secret.
+    /// This will be used to check if the caller has the permission to perform
+    /// certain operations on the typed secret.
+    #[prost(message, optional, tag = "18")]
+    pub policy_member: ::core::option::Option<
+        super::super::super::iam::v1::ResourcePolicyMember,
+    >,
+    /// Output only. The current state of the Secret.
+    #[prost(enumeration = "secret::State", tag = "19")]
+    pub state: i32,
     /// Expiration policy attached to the
     /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\]. If specified the
     /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] and all
@@ -132,6 +149,110 @@ pub struct Secret {
 }
 /// Nested message and enum types in `Secret`.
 pub mod secret {
+    /// Represents the current state of the Secret.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Not specified.
+        Unspecified = 0,
+        /// Secret is in active state, usage is allowed.
+        Active = 1,
+        /// Secret is being restored from a backup. Operations on the secret and its
+        /// versions are restricted.
+        Restoring = 2,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Active => "STATE_ACTIVE",
+                Self::Restoring => "STATE_RESTORING",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "STATE_ACTIVE" => Some(Self::Active),
+                "STATE_RESTORING" => Some(Self::Restoring),
+                _ => None,
+            }
+        }
+    }
+    /// This defines the various values of the type of secret can be.
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum SecretType {
+        /// Applicable to all secrets which do not have any restriction on the
+        /// SecretVersions.
+        Unspecified = 0,
+        /// Applicable to secrets which are used for the managed rotation feature
+        /// for Cloud SQL Single User.
+        CloudSqlDbCredentials = 1,
+        /// Applicable to secrets where the payload contains an access key.
+        AccessKey = 2,
+        /// Applicable to secrets where the payload contains a certificate.
+        Certificate = 3,
+        /// Applicable to secrets where the payload contains database credentials.
+        OtherDbCredentials = 4,
+        /// Applicable to secrets whose type doesn't belong to any of the above
+        /// defined types.
+        Other = 50,
+    }
+    impl SecretType {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "SECRET_TYPE_UNSPECIFIED",
+                Self::CloudSqlDbCredentials => "CLOUD_SQL_DB_CREDENTIALS",
+                Self::AccessKey => "ACCESS_KEY",
+                Self::Certificate => "CERTIFICATE",
+                Self::OtherDbCredentials => "OTHER_DB_CREDENTIALS",
+                Self::Other => "OTHER",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "SECRET_TYPE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CLOUD_SQL_DB_CREDENTIALS" => Some(Self::CloudSqlDbCredentials),
+                "ACCESS_KEY" => Some(Self::AccessKey),
+                "CERTIFICATE" => Some(Self::Certificate),
+                "OTHER_DB_CREDENTIALS" => Some(Self::OtherDbCredentials),
+                "OTHER" => Some(Self::Other),
+                _ => None,
+            }
+        }
+    }
     /// Expiration policy attached to the
     /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\]. If specified the
     /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] and all
@@ -143,6 +264,7 @@ pub mod secret {
     /// Conditions](<https://cloud.google.com/secret-manager/docs/access-control#conditions>)
     /// is recommended for granting time-based permissions because the operation
     /// can be reversed.
+    #[allow(clippy::all)]
     #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Expiration {
         /// Optional. Timestamp in UTC when the
@@ -157,6 +279,7 @@ pub mod secret {
     }
 }
 /// A secret version resource in the Secret Manager API.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SecretVersion {
     /// Output only. The resource name of the
@@ -220,6 +343,7 @@ pub mod secret_version {
     /// The state of a
     /// \[SecretVersion\]\[google.cloud.secretmanager.v1.SecretVersion\], indicating if
     /// it can be accessed.
+    #[allow(clippy::all)]
     #[derive(
         Clone,
         Copy,
@@ -275,6 +399,7 @@ pub mod secret_version {
     }
 }
 /// A policy that defines the replication and encryption configuration of data.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Replication {
     /// The replication policy for this secret.
@@ -286,6 +411,7 @@ pub mod replication {
     /// A replication policy that replicates the
     /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] payload without any
     /// restrictions.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct Automatic {
         /// Optional. The customer-managed encryption configuration of the
@@ -306,6 +432,7 @@ pub mod replication {
     /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] payload into the locations
     /// specified in
     /// \[Replication.UserManaged.replicas\]\[google.cloud.secretmanager.v1.Replication.UserManaged.replicas\]
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct UserManaged {
         /// Required. The list of Replicas for this
@@ -319,6 +446,7 @@ pub mod replication {
     pub mod user_managed {
         /// Represents a Replica for this
         /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\].
+        #[allow(clippy::all)]
         #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
         pub struct Replica {
             /// The canonical IDs of the location to replicate data.
@@ -341,6 +469,7 @@ pub mod replication {
         }
     }
     /// The replication policy for this secret.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Replication {
         /// The \[Secret\]\[google.cloud.secretmanager.v1.Secret\] will automatically be
@@ -355,6 +484,7 @@ pub mod replication {
 }
 /// Configuration for encrypting secret payloads using customer-managed
 /// encryption keys (CMEK).
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CustomerManagedEncryption {
     /// Required. The resource name of the Cloud KMS CryptoKey used to encrypt
@@ -375,6 +505,7 @@ pub struct CustomerManagedEncryption {
 }
 /// The replication status of a
 /// \[SecretVersion\]\[google.cloud.secretmanager.v1.SecretVersion\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ReplicationStatus {
     /// The replication status of the
@@ -392,6 +523,7 @@ pub mod replication_status {
     ///
     /// Only populated if the parent \[Secret\]\[google.cloud.secretmanager.v1.Secret\]
     /// has an automatic replication policy.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
     pub struct AutomaticStatus {
         /// Output only. The customer-managed encryption status of the
@@ -408,6 +540,7 @@ pub mod replication_status {
     ///
     /// Only populated if the parent \[Secret\]\[google.cloud.secretmanager.v1.Secret\]
     /// has a user-managed replication policy.
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct UserManagedStatus {
         /// Output only. The list of replica statuses for the
@@ -419,6 +552,7 @@ pub mod replication_status {
     pub mod user_managed_status {
         /// Describes the status of a user-managed replica for the
         /// \[SecretVersion\]\[google.cloud.secretmanager.v1.SecretVersion\].
+        #[allow(clippy::all)]
         #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
         pub struct ReplicaStatus {
             /// Output only. The canonical ID of the replica location.
@@ -436,6 +570,7 @@ pub mod replication_status {
     }
     /// The replication status of the
     /// \[SecretVersion\]\[google.cloud.secretmanager.v1.SecretVersion\].
+    #[allow(clippy::all)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum ReplicationStatus {
         /// Describes the replication status of a
@@ -459,6 +594,7 @@ pub mod replication_status {
     }
 }
 /// Describes the status of customer-managed encryption.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CustomerManagedEncryptionStatus {
     /// Required. The resource name of the Cloud KMS CryptoKeyVersion used to
@@ -469,6 +605,7 @@ pub struct CustomerManagedEncryptionStatus {
 }
 /// A Pub/Sub topic which Secret Manager will publish to when control plane
 /// events occur on this secret.
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Topic {
     /// Identifier. The resource name of the Pub/Sub topic that will be published
@@ -484,7 +621,8 @@ pub struct Topic {
 /// Manager will send a Pub/Sub notification to the topics configured on the
 /// Secret. \[Secret.topics\]\[google.cloud.secretmanager.v1.Secret.topics\] must be
 /// set to configure rotation.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Rotation {
     /// Optional. Timestamp in UTC at which the
     /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] is scheduled to rotate.
@@ -510,9 +648,680 @@ pub struct Rotation {
     /// rotation notifications.
     #[prost(message, optional, tag = "2")]
     pub rotation_period: ::core::option::Option<::prost_types::Duration>,
+    /// Output only. The current status of the managed rotation.
+    /// This field is only applicable to Typed Secrets.
+    /// This field is set by the service and cannot be set by the user.
+    #[prost(message, optional, tag = "3")]
+    pub managed_rotation_status: ::core::option::Option<rotation::ManagedRotationStatus>,
+}
+/// Nested message and enum types in `Rotation`.
+pub mod rotation {
+    /// Represents the status of a managed rotation.
+    ///
+    /// This is applicable only to Typed Secrets. It indicates whether the
+    /// rotation is active and any errors that may have occurred during the
+    /// asynchronous managed rotation.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
+    pub struct ManagedRotationStatus {
+        /// Output only. Indicates whether the Managed Rotation is active or not.
+        #[prost(enumeration = "managed_rotation_status::State", tag = "1")]
+        pub state: i32,
+        /// Output only. Displays customer-facing issues that occurred during an
+        /// asynchronous managed rotation. For example, if there are some permission
+        /// errors.
+        #[prost(message, optional, tag = "2")]
+        pub error: ::core::option::Option<super::super::super::super::rpc::Status>,
+    }
+    /// Nested message and enum types in `ManagedRotationStatus`.
+    pub mod managed_rotation_status {
+        /// This defines the various states in which the managed rotation can be.
+        #[allow(clippy::all)]
+        #[derive(
+            Clone,
+            Copy,
+            Debug,
+            PartialEq,
+            Eq,
+            Hash,
+            PartialOrd,
+            Ord,
+            ::prost::Enumeration
+        )]
+        #[repr(i32)]
+        pub enum State {
+            /// Not specified. This value is unused and invalid.
+            Unspecified = 0,
+            /// Indicates that the Managed rotation is ACTIVE.
+            Active = 1,
+            /// Indicates that the Managed rotation is INACTIVE.
+            Inactive = 2,
+        }
+        impl State {
+            /// String value of the enum field names used in the ProtoBuf definition.
+            ///
+            /// The values are not transformed in any way and thus are considered stable
+            /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+            pub fn as_str_name(&self) -> &'static str {
+                match self {
+                    Self::Unspecified => "STATE_UNSPECIFIED",
+                    Self::Active => "ACTIVE",
+                    Self::Inactive => "INACTIVE",
+                }
+            }
+            /// Creates an enum from field names used in the ProtoBuf definition.
+            pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+                match value {
+                    "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                    "ACTIVE" => Some(Self::Active),
+                    "INACTIVE" => Some(Self::Inactive),
+                    _ => None,
+                }
+            }
+        }
+    }
+}
+/// These are the credentials required for Cloud SQL DB for Single user
+/// Managed Rotation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CloudSqlSingleUserCredentials {
+    /// Required. Instance ID of the Cloud SQL instance.
+    #[prost(string, tag = "1")]
+    pub instance_id: ::prost::alloc::string::String,
+    /// Required. Username of the Cloud SQL instance.
+    #[prost(string, tag = "2")]
+    pub username: ::prost::alloc::string::String,
+    /// Optional. Password of the Cloud SQL instance. If this is not provided,
+    /// a random password will be generated.
+    #[prost(string, tag = "3")]
+    pub password: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[SecretOperationsService.ListBackups\]\[google.cloud.secretmanager.v1.SecretOperationsService.ListBackups\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListBackupsRequest {
+    /// Required. The resource name of the location associated with the
+    /// \[Backups\]\[google.cloud.secretmanager.v1.Backup\], in the format
+    /// `projects/{project}/locations/{location}`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Optional. Maximum number of backups to return. The service may return fewer
+    /// than this value. If unspecified, at most 50 backups will be returned. The
+    /// maximum value is 1000; values above 1000 will be coerced to 1000.
+    #[prost(int32, tag = "2")]
+    pub page_size: i32,
+    /// Optional. A token identifying a page of results the server should return.
+    #[prost(string, tag = "3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// Optional. Filter expression to restrict the returned
+    /// \[Backups\]\[google.cloud.secretmanager.v1.Backup\].
+    #[prost(string, tag = "4")]
+    pub filter: ::prost::alloc::string::String,
+    /// Optional. Field specification for sorting the results in the response.
+    #[prost(string, tag = "5")]
+    pub order_by: ::prost::alloc::string::String,
+}
+/// Response message for
+/// \[SecretOperationsService.ListBackups\]\[google.cloud.secretmanager.v1.SecretOperationsService.ListBackups\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListBackupsResponse {
+    /// The list of \[Backups\]\[google.cloud.secretmanager.v1.Backup\] in the
+    /// location.
+    #[prost(message, repeated, tag = "1")]
+    pub backups: ::prost::alloc::vec::Vec<Backup>,
+    /// A token identifying a page of results the server should return.
+    #[prost(string, tag = "2")]
+    pub next_page_token: ::prost::alloc::string::String,
+    /// Unordered list. Resource names of the unreachable locations.
+    /// Format: `projects/{project}/locations/{location}`
+    #[prost(string, repeated, tag = "3")]
+    pub unreachable: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// Request message for
+/// \[SecretOperationsService.GetBackup\]\[google.cloud.secretmanager.v1.SecretOperationsService.GetBackup\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBackupRequest {
+    /// Required. The resource name of the
+    /// \[Backup\]\[google.cloud.secretmanager.v1.Backup\], in the format
+    /// `projects/{project}/locations/{location}/backups/{backup}`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[SecretOperationsService.CreateBackup\]\[google.cloud.secretmanager.v1.SecretOperationsService.CreateBackup\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateBackupRequest {
+    /// Required. The resource name of the location where the
+    /// \[Backup\]\[google.cloud.secretmanager.v1.Backup\] will be created, in the
+    /// format `projects/{project}/locations/{location}`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// Required. The ID to use for the backup, which will become the final
+    /// component of the backup's resource name.
+    #[prost(string, tag = "2")]
+    pub backup_id: ::prost::alloc::string::String,
+    /// Required. The \[Backup\]\[google.cloud.secretmanager.v1.Backup\] resource to
+    /// create.
+    #[prost(message, optional, tag = "3")]
+    pub backup: ::core::option::Option<Backup>,
+}
+/// Request message for
+/// \[SecretOperationsService.UpdateBackup\]\[google.cloud.secretmanager.v1.SecretOperationsService.UpdateBackup\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateBackupRequest {
+    /// Optional. Field mask is used to specify the fields to be overwritten in the
+    /// \[Backup\]\[google.cloud.secretmanager.v1.Backup\] resource by the update.
+    /// The fields specified in the `update_mask` are relative to the resource, not
+    /// the full request. A field will be overwritten if it is in the mask. If the
+    /// user does not provide a mask then all fields present in the request will be
+    /// overwritten.
+    #[prost(message, optional, tag = "1")]
+    pub update_mask: ::core::option::Option<::prost_types::FieldMask>,
+    /// Required. The \[Backup\]\[google.cloud.secretmanager.v1.Backup\] resource with
+    /// updated fields.
+    #[prost(message, optional, tag = "2")]
+    pub backup: ::core::option::Option<Backup>,
+}
+/// Request message for
+/// \[SecretOperationsService.DeleteBackup\]\[google.cloud.secretmanager.v1.SecretOperationsService.DeleteBackup\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteBackupRequest {
+    /// Required. The resource name of the
+    /// \[Backup\]\[google.cloud.secretmanager.v1.Backup\] to delete, in the format
+    /// `projects/{project}/locations/{location}/backups/{backup}`.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Optional. If set, the request will only succeed if it matches the etag of
+    /// the currently stored \[Backup\]\[google.cloud.secretmanager.v1.Backup\].
+    #[prost(string, tag = "2")]
+    pub etag: ::prost::alloc::string::String,
+}
+/// Request message for
+/// \[SecretOperationsService.RestoreBackup\]\[google.cloud.secretmanager.v1.SecretOperationsService.RestoreBackup\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RestoreBackupRequest {
+    /// Required. The resource name of the
+    /// \[Backup\]\[google.cloud.secretmanager.v1.Backup\] to restore from. Format:
+    /// `projects/{project}/locations/{location}/backups/{backup}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Parent of the new \[Secret\]\[google.cloud.secretmanager.v1.Secret\]
+    /// to be created from this backup. Formats:
+    ///
+    /// * `projects/{project}/locations/{location}` (for regional secrets)
+    /// * `projects/{project}` (for global secrets)
+    #[prost(string, tag = "2")]
+    pub destination_secret_parent: ::prost::alloc::string::String,
+    /// Required. ID of the new \[Secret\]\[google.cloud.secretmanager.v1.Secret\] to
+    /// be created from this backup. This must be unique within the project.
+    ///
+    /// A secret ID is a string with a maximum length of 255 characters and can
+    /// contain uppercase and lowercase letters, numerals, and the hyphen (`-`)
+    /// and underscore (`_`) characters.
+    #[prost(string, tag = "3")]
+    pub destination_secret_id: ::prost::alloc::string::String,
+    /// Optional. The resource name of the Cloud KMS CryptoKey to be used to
+    /// encrypt the \[Secret\]\[google.cloud.secretmanager.v1.Secret\].
+    /// Format:
+    /// `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`
+    #[prost(string, tag = "4")]
+    pub kms_key_name: ::prost::alloc::string::String,
+}
+/// Represents the metadata of the long-running operation.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OperationMetadata {
+    /// Output only. Time the operation was created.
+    #[prost(message, optional, tag = "1")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Time the operation finished running.
+    #[prost(message, optional, tag = "2")]
+    pub end_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Server-defined resource path for the target of the operation.
+    #[prost(string, tag = "3")]
+    pub target: ::prost::alloc::string::String,
+    /// Output only. Name of the verb executed by the operation.
+    #[prost(string, tag = "4")]
+    pub verb: ::prost::alloc::string::String,
+    /// Output only. Human-readable status of the operation, if any.
+    #[prost(string, tag = "5")]
+    pub status_message: ::prost::alloc::string::String,
+    /// Output only. Identifies whether the user has requested cancellation
+    /// of the operation. Operations that have been cancelled successfully
+    /// have
+    /// \[google.longrunning.Operation.error\]\[google.longrunning.Operation.error\]
+    /// value with a \[google.rpc.Status.code\]\[google.rpc.Status.code\] of `1`,
+    /// corresponding to `Code.CANCELLED`.
+    #[prost(bool, tag = "6")]
+    pub requested_cancellation: bool,
+    /// Output only. API version used to start the operation.
+    #[prost(string, tag = "7")]
+    pub api_version: ::prost::alloc::string::String,
+    /// Output only. Represents the progress of the operation. This field is
+    /// populated for operations that involve processing multiple secret versions.
+    #[prost(message, optional, tag = "8")]
+    pub progress: ::core::option::Option<operation_metadata::Progress>,
+}
+/// Nested message and enum types in `OperationMetadata`.
+pub mod operation_metadata {
+    /// Represents progress information for operations involving multiple secret
+    /// versions.
+    #[allow(clippy::all)]
+    #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct Progress {
+        /// Output only. Provides the total number of secret versions to be processed
+        /// by the operation.
+        #[prost(int32, tag = "1")]
+        pub total_version_count: i32,
+        /// Output only. Number of secret versions that have been successfully
+        /// processed so far.
+        #[prost(int32, tag = "2")]
+        pub completed_version_count: i32,
+        /// Output only. Number of secret versions that failed to process.
+        #[prost(int32, tag = "3")]
+        pub failed_version_count: i32,
+    }
+}
+/// A Backup of a Secret.
+/// Backups are regional resources.
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Backup {
+    /// Identifier. Resource name of the backup.
+    /// Format: `projects/{project}/locations/{location}/backups/{backup}`
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// Required. Immutable. Resource name of the
+    /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] that this backup is for. The
+    /// source \[Secret\]\[google.cloud.secretmanager.v1.Secret\] can be in a different
+    /// region than the \[Backup\]\[google.cloud.secretmanager.v1.Backup\]. This field
+    /// is immutable after creation. Formats:
+    ///
+    /// * `projects/{project}/locations/{location}/secrets/{secret}` (for regional
+    ///   secrets)
+    /// * `projects/{project}/secrets/{secret}` (for global secrets)
+    #[prost(string, tag = "2")]
+    pub source_secret: ::prost::alloc::string::String,
+    /// Output only. Time at which the backup resource was created.
+    #[prost(message, optional, tag = "3")]
+    pub create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Time at which the backup resource was last updated.
+    #[prost(message, optional, tag = "4")]
+    pub update_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Creation time of the source
+    /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] at the moment the backup was
+    /// initiated.
+    #[prost(message, optional, tag = "5")]
+    pub source_secret_create_time: ::core::option::Option<::prost_types::Timestamp>,
+    /// Output only. Number of non-destroyed secret versions contained in this
+    /// backup.
+    #[prost(int32, tag = "6")]
+    pub version_count: i32,
+    /// Optional. Labels with user-defined metadata.
+    #[prost(map = "string, string", tag = "7")]
+    pub labels: ::std::collections::HashMap<
+        ::prost::alloc::string::String,
+        ::prost::alloc::string::String,
+    >,
+    /// Output only. Current state of the Backup.
+    #[prost(enumeration = "backup::State", tag = "8")]
+    pub state: i32,
+    /// Optional. Used for optimistic concurrency control as a way to help prevent
+    /// simultaneous updates of a backup from overwriting each other.
+    #[prost(string, tag = "11")]
+    pub etag: ::prost::alloc::string::String,
+}
+/// Nested message and enum types in `Backup`.
+pub mod backup {
+    /// Enum representing the state of the
+    /// \[Backup\]\[google.cloud.secretmanager.v1.Backup\].
+    #[allow(clippy::all)]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum State {
+        /// Backup state is unspecified.
+        Unspecified = 0,
+        /// The backup is being created.
+        Creating = 1,
+        /// The backup is active and can be used.
+        Active = 2,
+        /// The backup is being updated.
+        Updating = 3,
+        /// The backup creation or update failed.
+        Failed = 4,
+    }
+    impl State {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "STATE_UNSPECIFIED",
+                Self::Creating => "CREATING",
+                Self::Active => "ACTIVE",
+                Self::Updating => "UPDATING",
+                Self::Failed => "FAILED",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "STATE_UNSPECIFIED" => Some(Self::Unspecified),
+                "CREATING" => Some(Self::Creating),
+                "ACTIVE" => Some(Self::Active),
+                "UPDATING" => Some(Self::Updating),
+                "FAILED" => Some(Self::Failed),
+                _ => None,
+            }
+        }
+    }
+}
+/// Generated client implementations.
+pub mod secret_operations_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    /// Secret Operations Service
+    ///
+    /// Manages backups of secrets. Implements a REST model with the following
+    /// objects:
+    ///
+    /// * \[Backup\]\[google.cloud.secretmanager.v1.Backup\]
+    ///
+    /// Note: `SecretOperationsService` is a regional service and must be called
+    /// using regional endpoints (`secretmanager.{location}.rep.googleapis.com`).
+    #[derive(Debug, Clone)]
+    pub struct SecretOperationsServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl SecretOperationsServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> SecretOperationsServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> SecretOperationsServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            SecretOperationsServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        /// Lists Backups in a given project and location.
+        pub async fn list_backups(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListBackupsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListBackupsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.secretmanager.v1.SecretOperationsService/ListBackups",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.secretmanager.v1.SecretOperationsService",
+                        "ListBackups",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Gets details of a single Backup.
+        pub async fn get_backup(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetBackupRequest>,
+        ) -> std::result::Result<tonic::Response<super::Backup>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.secretmanager.v1.SecretOperationsService/GetBackup",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.secretmanager.v1.SecretOperationsService",
+                        "GetBackup",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Creates a new Backup in a given project and location.
+        pub async fn create_backup(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateBackupRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.secretmanager.v1.SecretOperationsService/CreateBackup",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.secretmanager.v1.SecretOperationsService",
+                        "CreateBackup",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Updates the parameters of a single Backup.
+        pub async fn update_backup(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateBackupRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.secretmanager.v1.SecretOperationsService/UpdateBackup",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.secretmanager.v1.SecretOperationsService",
+                        "UpdateBackup",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Deletes a single Backup.
+        pub async fn delete_backup(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteBackupRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.secretmanager.v1.SecretOperationsService/DeleteBackup",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.secretmanager.v1.SecretOperationsService",
+                        "DeleteBackup",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Restores a \[Secret\]\[google.cloud.secretmanager.v1.Secret\] from the given
+        /// \[Backup\]\[google.cloud.secretmanager.v1.Backup\]. This creates a *new*
+        /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] resource. The LRO tracks the
+        /// restoration process, and the result of the LRO is the newly created Secret.
+        pub async fn restore_backup(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RestoreBackupRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::super::super::super::longrunning::Operation>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.secretmanager.v1.SecretOperationsService/RestoreBackup",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.secretmanager.v1.SecretOperationsService",
+                        "RestoreBackup",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
 }
 /// Request message for
 /// \[SecretManagerService.ListSecrets\]\[google.cloud.secretmanager.v1.SecretManagerService.ListSecrets\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListSecretsRequest {
     /// Required. The resource name of the project associated with the
@@ -539,6 +1348,7 @@ pub struct ListSecretsRequest {
 }
 /// Response message for
 /// \[SecretManagerService.ListSecrets\]\[google.cloud.secretmanager.v1.SecretManagerService.ListSecrets\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListSecretsResponse {
     /// The list of \[Secrets\]\[google.cloud.secretmanager.v1.Secret\] sorted in
@@ -559,6 +1369,7 @@ pub struct ListSecretsResponse {
 }
 /// Request message for
 /// \[SecretManagerService.CreateSecret\]\[google.cloud.secretmanager.v1.SecretManagerService.CreateSecret\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateSecretRequest {
     /// Required. The resource name of the project to associate with the
@@ -580,6 +1391,7 @@ pub struct CreateSecretRequest {
 }
 /// Request message for
 /// \[SecretManagerService.AddSecretVersion\]\[google.cloud.secretmanager.v1.SecretManagerService.AddSecretVersion\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AddSecretVersionRequest {
     /// Required. The resource name of the
@@ -594,7 +1406,48 @@ pub struct AddSecretVersionRequest {
     pub payload: ::core::option::Option<crate::proto_ext::secretmanager::SecretPayload>,
 }
 /// Request message for
+/// \[SecretManagerService.EnableManagedRotation\]\[google.cloud.secretmanager.v1.SecretManagerService.EnableManagedRotation\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EnableManagedRotationRequest {
+    /// Required. The resource name of the
+    /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] to associate with the
+    /// \[SecretVersion\]\[google.cloud.secretmanager.v1.SecretVersion\] in the format
+    /// `projects/*/secrets/*` or `projects/*/locations/*/secrets/*`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+    /// The credential required for Managed Rotation.
+    /// Right now, only Cloud SQL Single User credentials are supported.
+    #[prost(oneof = "enable_managed_rotation_request::Credential", tags = "2")]
+    pub credential: ::core::option::Option<enable_managed_rotation_request::Credential>,
+}
+/// Nested message and enum types in `EnableManagedRotationRequest`.
+pub mod enable_managed_rotation_request {
+    /// The credential required for Managed Rotation.
+    /// Right now, only Cloud SQL Single User credentials are supported.
+    #[allow(clippy::all)]
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Credential {
+        /// Credentials required for Cloud SQL DB for Single user Managed Rotation.
+        #[prost(message, tag = "2")]
+        CloudSqlSingleUserCredentials(super::CloudSqlSingleUserCredentials),
+    }
+}
+/// Request message for
+/// \[SecretManagerService.RotateSecret\]\[google.cloud.secretmanager.v1.SecretManagerService.RotateSecret\].
+#[allow(clippy::all)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RotateSecretRequest {
+    /// Required. The resource name of the
+    /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\] to associate with the
+    /// \[SecretVersion\]\[google.cloud.secretmanager.v1.SecretVersion\] in the format
+    /// `projects/*/secrets/*` or `projects/*/locations/*/secrets/*`.
+    #[prost(string, tag = "1")]
+    pub parent: ::prost::alloc::string::String,
+}
+/// Request message for
 /// \[SecretManagerService.GetSecret\]\[google.cloud.secretmanager.v1.SecretManagerService.GetSecret\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetSecretRequest {
     /// Required. The resource name of the
@@ -605,6 +1458,7 @@ pub struct GetSecretRequest {
 }
 /// Request message for
 /// \[SecretManagerService.ListSecretVersions\]\[google.cloud.secretmanager.v1.SecretManagerService.ListSecretVersions\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListSecretVersionsRequest {
     /// Required. The resource name of the
@@ -632,6 +1486,7 @@ pub struct ListSecretVersionsRequest {
 }
 /// Response message for
 /// \[SecretManagerService.ListSecretVersions\]\[google.cloud.secretmanager.v1.SecretManagerService.ListSecretVersions\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListSecretVersionsResponse {
     /// The list of \[SecretVersions\]\[google.cloud.secretmanager.v1.SecretVersion\]
@@ -653,6 +1508,7 @@ pub struct ListSecretVersionsResponse {
 }
 /// Request message for
 /// \[SecretManagerService.GetSecretVersion\]\[google.cloud.secretmanager.v1.SecretManagerService.GetSecretVersion\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetSecretVersionRequest {
     /// Required. The resource name of the
@@ -669,6 +1525,7 @@ pub struct GetSecretVersionRequest {
 }
 /// Request message for
 /// \[SecretManagerService.UpdateSecret\]\[google.cloud.secretmanager.v1.SecretManagerService.UpdateSecret\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateSecretRequest {
     /// Required. \[Secret\]\[google.cloud.secretmanager.v1.Secret\] with updated field
@@ -681,6 +1538,7 @@ pub struct UpdateSecretRequest {
 }
 /// Request message for
 /// \[SecretManagerService.AccessSecretVersion\]\[google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AccessSecretVersionRequest {
     /// Required. The resource name of the
@@ -697,6 +1555,7 @@ pub struct AccessSecretVersionRequest {
 }
 /// Response message for
 /// \[SecretManagerService.AccessSecretVersion\]\[google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AccessSecretVersionResponse {
     /// The resource name of the
@@ -711,6 +1570,7 @@ pub struct AccessSecretVersionResponse {
 }
 /// Request message for
 /// \[SecretManagerService.DeleteSecret\]\[google.cloud.secretmanager.v1.SecretManagerService.DeleteSecret\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteSecretRequest {
     /// Required. The resource name of the
@@ -726,6 +1586,7 @@ pub struct DeleteSecretRequest {
 }
 /// Request message for
 /// \[SecretManagerService.DisableSecretVersion\]\[google.cloud.secretmanager.v1.SecretManagerService.DisableSecretVersion\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DisableSecretVersionRequest {
     /// Required. The resource name of the
@@ -743,6 +1604,7 @@ pub struct DisableSecretVersionRequest {
 }
 /// Request message for
 /// \[SecretManagerService.EnableSecretVersion\]\[google.cloud.secretmanager.v1.SecretManagerService.EnableSecretVersion\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EnableSecretVersionRequest {
     /// Required. The resource name of the
@@ -760,6 +1622,7 @@ pub struct EnableSecretVersionRequest {
 }
 /// Request message for
 /// \[SecretManagerService.DestroySecretVersion\]\[google.cloud.secretmanager.v1.SecretManagerService.DestroySecretVersion\].
+#[allow(clippy::all)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DestroySecretVersionRequest {
     /// Required. The resource name of the
@@ -1339,6 +2202,66 @@ pub mod secret_manager_service_client {
                     GrpcMethod::new(
                         "google.cloud.secretmanager.v1.SecretManagerService",
                         "TestIamPermissions",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Enables the managed rotation feature for a
+        /// \[Secret\]\[google.cloud.secretmanager.v1.Secret\]. This method can only be
+        /// triggered once for a secret. In order to do further rotations, RotateSecret
+        /// should be used. This method will add a secret version and update the
+        /// password in Cloud SQL.
+        pub async fn enable_managed_rotation(
+            &mut self,
+            request: impl tonic::IntoRequest<super::EnableManagedRotationRequest>,
+        ) -> std::result::Result<tonic::Response<super::SecretVersion>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.secretmanager.v1.SecretManagerService/EnableManagedRotation",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.secretmanager.v1.SecretManagerService",
+                        "EnableManagedRotation",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /// Do a managed rotation for a \[Secret\]\[google.cloud.secretmanager.v1.Secret\].
+        /// This can only be triggered after Managed rotation has been enabled.
+        /// This method will add a secret version and update the password in Cloud SQL.
+        pub async fn rotate_secret(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RotateSecretRequest>,
+        ) -> std::result::Result<tonic::Response<super::SecretVersion>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/google.cloud.secretmanager.v1.SecretManagerService/RotateSecret",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "google.cloud.secretmanager.v1.SecretManagerService",
+                        "RotateSecret",
                     ),
                 );
             self.inner.unary(req, path, codec).await
